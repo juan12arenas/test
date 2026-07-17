@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DataPulse Suite Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #09090b; color: #f4f4f5; }
+    .glass { background: rgba(20,20,23,0.85); backdrop-filter: blur(14px); border: 1px solid rgba(63,63,70,0.3); }
+    .nav-btn { transition: all 0.2s; }
+    .nav-btn.active { background: rgba(168,85,247,0.1); color: #c084fc; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- ==========================================
+       SECCIÓN: CONTENEDOR DE VISTAS (APP WRAPPER)
+       ========================================== -->
+  <div id="app-container">
+
+    <!-- VISTA: LOGIN -->
+    <div id="view-login" class="dp-vista flex items-center justify-center min-h-screen px-4">
+      <div class="w-full max-w-md p-8 glass rounded-2xl shadow-2xl space-y-5">
+        <div class="text-center">
+          <div class="inline-flex p-3 bg-purple-500/10 text-purple-400 rounded-xl mb-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+            </svg>
+          </div>
+          <h1 class="text-2xl font-bold tracking-tight">DataPulse Engine</h1>
+          <p class="text-xs text-zinc-400 mt-1">Conexión cifrada a tu ecosistema de control</p>
+        </div>
+        <form id="form-login" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Correo Corporativo</label>
+            <input type="email" id="login-email" required class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">ID de Acceso (ID_Usuario)</label>
+            <input type="text" id="login-id" required class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white" placeholder="Ej: Juan_Corp">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">URL Google Apps Script</label>
+            <input type="url" id="login-url" required class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-xs">
+          </div>
+          <button type="submit" class="w-full py-3 bg-purple-500 hover:bg-purple-600 font-bold rounded-xl text-zinc-950 transition-all">
+            Inicializar Aplicación
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- VISTA: MODAL DE ONBOARDING -->
+    <div id="modal-onboarding" class="dp-vista hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+      <div class="w-full max-w-2xl p-8 glass rounded-2xl shadow-2xl space-y-6">
+        <div class="flex items-center justify-between border-b border-zinc-800 pb-4">
+          <div>
+            <h2 class="text-xl font-bold text-white tracking-tight">Configuración de Estrategia</h2>
+            <p class="text-xs text-zinc-400 mt-0.5">Parametrización inicial del ecosistema empresarial</p>
+          </div>
+          <div class="flex items-center space-x-2">
+            <div id="onb-ind-1" class="w-8 h-2 rounded-full bg-purple-500 transition-all duration-300"></div>
+            <div id="onb-ind-2" class="w-8 h-2 rounded-full bg-zinc-700 transition-all duration-300"></div>
+            <div id="onb-ind-3" class="w-8 h-2 rounded-full bg-zinc-700 transition-all duration-300"></div>
+          </div>
+        </div>
+
+        <div id="onb-step-1" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Nombre de la Empresa *</label>
+              <input type="text" id="onb-empresa" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm" placeholder="Ej: Cámara Global">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">NIT</label>
+              <input type="text" id="onb-nit" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm" placeholder="900.000.000-1">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Tamaño de la Empresa</label>
+              <select id="onb-tamano" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm">
+                <option value="Microempresa">Microempresa</option>
+                <option value="Pequeña">Pequeña</option>
+                <option value="Mediana">Mediana</option>
+                <option value="Grande">Grande</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Sector Industrial</label>
+              <input type="text" id="onb-sector" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm" placeholder="Ej: Tecnología, Comercio, Consultoría">
+            </div>
+          </div>
+          <div class="pt-2">
+            <button type="button" onclick="avanzarOnboarding(2)" class="w-full py-3 bg-purple-500 hover:bg-purple-600 font-bold rounded-xl text-zinc-950 transition-all">
+              Siguiente →
+            </button>
+          </div>
+        </div>
+
+        <div id="onb-step-2" class="hidden space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">💪 Fortalezas</label>
+              <textarea id="onb-dofa-f" rows="3" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm" placeholder="Capacidades internas..."></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">🚀 Oportunidades</label>
+              <textarea id="onb-dofa-o" rows="3" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm" placeholder="Factores externos de crecimiento..."></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">⚠️ Debilidades</label>
+              <textarea id="onb-dofa-d" rows="3" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm" placeholder="Áreas críticas internas..."></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">🔴 Amenazas</label>
+              <textarea id="onb-dofa-a" rows="3" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm" placeholder="Riesgos externos..."></textarea>
+            </div>
+          </div>
+          <div class="flex items-center space-x-3 pt-2">
+            <button type="button" onclick="avanzarOnboarding(1)" class="w-1/3 py-3 bg-zinc-800 hover:bg-zinc-700 font-bold rounded-xl text-zinc-300 transition-all">
+              ← Anterior
+            </button>
+            <button type="button" onclick="avanzarOnboarding(3)" class="w-2/3 py-3 bg-purple-500 hover:bg-purple-600 font-bold rounded-xl text-zinc-950 transition-all">
+              Siguiente →
+            </button>
+          </div>
+        </div>
+
+        <div id="onb-step-3" class="hidden space-y-4">
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Político/Económico</label>
+              <textarea id="onb-pe" rows="2" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Social</label>
+              <textarea id="onb-so" rows="2" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Tecnológico</label>
+              <textarea id="onb-te" rows="2" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Ecológico</label>
+              <textarea id="onb-ec" rows="2" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Legal</label>
+              <textarea id="onb-le" rows="2" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm"></textarea>
+            </div>
+          </div>
+          <div class="flex items-center space-x-3 pt-2">
+            <button type="button" onclick="avanzarOnboarding(1)" class="w-1/3 py-3 bg-zinc-800 hover:bg-zinc-700 font-bold rounded-xl text-zinc-300 transition-all">
+              ← Anterior
+            </button>
+            <button type="button" onclick="finalizarOnboarding()" class="w-2/3 py-3 bg-purple-500 hover:bg-purple-600 font-bold rounded-xl text-zinc-950 transition-all">
+              ✅ Finalizar Configuración
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISTA: LAYOUT PRINCIPAL -->
+    <div id="app-main" class="dp-vista hidden flex h-screen overflow-hidden">
+      
+      <!-- SIDEBAR -->
+      <aside class="w-64 glass p-6 flex flex-col space-y-7 shrink-0 border-r border-zinc-800/50">
+        <div class="flex items-center gap-3">
+          <div class="text-purple-400">
+            <i data-lucide="layers" class="w-6 h-6"></i>
+          </div>
+          <span id="header-empresa" class="bg-clip-text text-transparent bg-gradient-to-r from-white to-zinc-400 font-bold text-lg truncate">Cargando...</span>
+        </div>
+        
+        <nav class="flex-1 space-y-1">
+          <button data-tab="dash" onclick="cambiarPestaña('dash')" class="nav-btn active w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-zinc-400 hover:bg-zinc-800/50">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>Dashboard</span>
+          </button>
+          <button data-tab="gestor" onclick="cambiarPestaña('gestor')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-zinc-400 hover:bg-zinc-800/50">
+            <i data-lucide="boxes" class="w-5 h-5"></i><span>Inventario</span>
+          </button>
+          <button data-tab="objetivos" onclick="cambiarPestaña('objetivos')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-zinc-400 hover:bg-zinc-800/50">
+            <i data-lucide="target" class="w-5 h-5"></i><span>OKRs</span>
+          </button>
+          <button data-tab="ia" onclick="cambiarPestaña('ia')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-zinc-400 hover:bg-zinc-800/50">
+            <i data-lucide="sparkles" class="w-5 h-5"></i><span>Consultor IA</span>
+          </button>
+          <button data-tab="perfil" onclick="cambiarPestaña('perfil')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-zinc-400 hover:bg-zinc-800/50">
+            <i data-lucide="building-2" class="w-5 h-5"></i><span>Mi Organización</span>
+          </button>
+        </nav>
+
+        <div class="border-t border-zinc-800 pt-4 flex flex-col space-y-3">
+          <div class="flex items-center gap-2 px-2 text-xs text-zinc-400 truncate">
+            <i data-lucide="user" class="w-4 h-4 shrink-0"></i>
+            <span id="sidebar-email-footer" class="truncate"></span>
+          </div>
+          <button onclick="logout()" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-red-400 hover:bg-red-500/10 transition-colors text-sm font-medium">
+            <i data-lucide="log-out" class="w-4 h-4"></i><span>Cerrar Sesión</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- ÁREA PRINCIPAL -->
+      <main class="flex-1 flex flex-col overflow-hidden">
+        <header class="glass border-b border-zinc-800 px-6 py-4 flex justify-between items-center z-10">
+          <h2 id="titulo-pestaña" class="text-xl font-bold text-white tracking-tight">Dashboard</h2>
+          <div class="flex items-center gap-3 text-sm text-zinc-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Ecosistema Conectado</span>
+          </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-6 space-y-6">
+
+          <!-- PESTAÑA: DASHBOARD ANALÍTICO -->
+          <div id="tab-dash" class="pestaña-content block space-y-6">
+            <div class="glass rounded-2xl p-4 flex flex-wrap items-center gap-4">
+              <span class="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
+                <i data-lucide="calendar" class="w-4 h-4 text-purple-400"></i>Periodo de Análisis
+              </span>
+              <input type="date" id="filter-desde" class="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-white text-sm focus:outline-none focus:border-purple-500">
+              <span class="text-zinc-500">→</span>
+              <input type="date" id="filter-hasta" class="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-white text-sm focus:outline-none focus:border-purple-500">
+              <button onclick="procesarFiltrosYRender()" class="px-4 py-2 bg-purple-500 hover:bg-purple-600 text-zinc-950 font-bold rounded-lg text-sm transition-all shadow-lg shadow-purple-500/10">
+                Aplicar Filtro
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="glass rounded-2xl p-5">
+                <p class="text-xs font-medium text-zinc-400 uppercase">💰 Facturación Total</p>
+                <h3 id="kpi-facturacion" class="text-lg md:text-2xl font-bold text-white mt-2">$ 0</h3>
+              </div>
+              <div class="glass rounded-2xl p-5">
+                <p class="text-xs font-medium text-zinc-400 uppercase">📦 Total Ventas</p>
+                <h3 id="kpi-num-ventas" class="text-lg md:text-2xl font-bold text-white mt-2">0</h3>
+              </div>
+              <div class="glass rounded-2xl p-5">
+                <p class="text-xs font-medium text-zinc-400 uppercase">📊 Unidades Vendidas</p>
+                <h3 id="kpi-unidades" class="text-lg md:text-2xl font-bold text-white mt-2">0</h3>
+              </div>
+              <div class="glass rounded-2xl p-5">
+                <p class="text-xs font-medium text-zinc-400 uppercase">🎯 Cumplimiento OKRs</p>
+                <h3 id="kpi-okr-cumplimiento" class="text-lg md:text-2xl font-bold text-purple-400 mt-2">0.0%</h3>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="glass rounded-2xl p-4">
+                <h4 class="text-sm font-semibold text-zinc-400 mb-3 flex items-center gap-2"><i data-lucide="trending-up" class="w-4 h-4 text-purple-400"></i>Evolución Temporal</h4>
+                <div id="chart-timeline" class="w-full min-h-[280px]"></div>
+              </div>
+              <div class="glass rounded-2xl p-4">
+                <h4 class="text-sm font-semibold text-zinc-400 mb-3 flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-4 h-4 text-purple-400"></i>Top Productos</h4>
+                <div id="chart-productos" class="w-full min-h-[280px]"></div>
+              </div>
+              <div class="glass rounded-2xl p-4">
+                <h4 class="text-sm font-semibold text-zinc-400 mb-3 flex items-center gap-2"><i data-lucide="award" class="w-4 h-4 text-purple-400"></i>Ranking Vendedores</h4>
+                <div id="chart-vendedores" class="w-full min-h-[280px]"></div>
+              </div>
+              <div class="glass rounded-2xl p-4">
+                <h4 class="text-sm font-semibold text-zinc-400 mb-3 flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-purple-400"></i>Distribución por Zona</h4>
+                <div id="chart-ubicaciones" class="w-full min-h-[280px]"></div>
+              </div>
+            </div>
+
+            <div class="glass rounded-2xl p-4 overflow-hidden">
+              <h4 class="text-sm font-semibold text-zinc-400 mb-3 flex items-center gap-2"><i data-lucide="history" class="w-4 h-4 text-purple-400"></i>Historial de Últimas Ventas</h4>
+              <div class="overflow-x-auto w-full">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-zinc-800 text-xs font-semibold text-zinc-400 uppercase bg-zinc-900/30">
+                      <th class="py-3 px-4">Fecha</th>
+                      <th class="py-3 px-4">Producto</th>
+                      <th class="py-3 px-4">Vendedor</th>
+                      <th class="py-3 px-4">Ubicación</th>
+                      <th class="py-3 px-4 text-right">Cantidad</th>
+                      <th class="py-3 px-4 text-right">Monto</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tabla-ventas-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- PESTAÑA: INVENTARIO Y CATÁLOGO -->
+          <div id="tab-gestor" class="pestaña-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div class="lg:col-span-1 space-y-4">
+                <div class="glass rounded-2xl p-5">
+                  <h4 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                    <i data-lucide="shopping-cart" class="w-4 h-4 text-purple-400"></i>💰 Facturar Venta
+                  </h4>
+                  <form id="form-nueva-venta" class="space-y-3">
+                    <div>
+                      <label for="venta-producto" class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Producto</label>
+                      <select id="venta-producto" class="w-full px-3 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500"></select>
+                    </div>
+                    <div>
+                      <label for="venta-vendedor" class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Vendedor</label>
+                      <select id="venta-vendedor" class="w-full px-3 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500"></select>
+                    </div>
+                    <div>
+                      <label for="venta-fecha" class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Fecha de la Transacción</label>
+                      <input type="date" id="venta-fecha" class="w-full px-3 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500">
+                    </div>
+                    <div>
+                      <label for="venta-ubicacion" class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Ubicación</label>
+                      <input type="text" id="venta-ubicacion" placeholder="Ciudad o zona" class="w-full px-3 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <div>
+                        <label for="venta-cantidad" class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Cantidad</label>
+                        <input type="number" id="venta-cantidad" value="1" min="1" class="w-full px-3 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500">
+                      </div>
+                      <div>
+                        <label for="venta-monto" class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Monto Total ($)</label>
+                        <input type="number" id="venta-monto" placeholder="Valor en pesos" class="w-full px-3 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500">
+                      </div>
+                    </div>
+                    <button type="submit" class="w-full py-2 bg-purple-500 hover:bg-purple-600 font-bold rounded-xl text-zinc-950 text-sm transition-all mt-2">
+                      Registrar Transacción
+                    </button>
+                  </form>
+                </div>
+
+                <div class="glass rounded-2xl p-5">
+                  <h4 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-purple-400"></i>📦 Añadir Producto
+                  </h4>
+                  <form id="form-add-producto" class="space-y-3">
+                    <div>
+                      <label for="prod-nombre" class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Nombre del Producto</label>
+                      <input type="text" id="prod-nombre" required placeholder="Ej: Consultoría Élite" class="w-full px-3 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <div>
+                        <label for="prod-stock" class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Stock Inicial</label>
+                        <input type="number" id="prod-stock" required min="0" placeholder="100" class="w-full px-3 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500">
+                      </div>
+                      <div>
+                        <label for="prod-precio" class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Precio Unitario</label>
+                        <input type="number" id="prod-precio" required min="0" placeholder="50000" class="w-full px-3 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500">
+                      </div>
+                    </div>
+                    <button type="submit" class="w-full py-2 bg-purple-500 hover:bg-purple-600 font-bold rounded-xl text-zinc-950 text-sm transition-all mt-1">
+                      Crear e Indexar Producto
+                    </button>
+                  </form>
+                </div>
+
+                <div class="glass rounded-2xl p-5">
+                  <h4 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                    <i data-lucide="user-plus" class="w-4 h-4 text-purple-400"></i>👤 Añadir Vendedor
+                  </h4>
+                  <form id="form-add-vendedor" class="space-y-3">
+                    <div>
+                      <label for="vend-nombre" class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Nombre Completo</label>
+                      <input type="text" id="vend-nombre" required placeholder="Ej: Carlos Arenas" class="w-full px-3 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500">
+                    </div>
+                    <div>
+                      <label for="vend-zona" class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Zona / Región</label>
+                      <input type="text" id="vend-zona" required placeholder="Ej: Norte / Barranquilla" class="w-full px-3 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500">
+                    </div>
+                    <button type="submit" class="w-full py-2 bg-purple-500 hover:bg-purple-600 font-bold rounded-xl text-zinc-950 text-sm transition-all mt-1">
+                      Dar de Alta Vendedor
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <div class="lg:col-span-2 space-y-6">
+                <div>
+                  <h4 class="text-sm font-semibold text-zinc-400 mb-3 flex items-center gap-2">
+                    <i data-lucide="package" class="w-4 h-4 text-purple-400"></i>Catálogo de Productos Activos
+                  </h4>
+                  <div id="grid-productos" class="grid grid-cols-2 gap-3"></div>
+                </div>
+
+                <div class="glass rounded-2xl p-5">
+                  <h4 class="text-sm font-semibold text-zinc-400 mb-3 flex items-center gap-2">
+                    <i data-lucide="users" class="w-4 h-4 text-purple-400"></i>Fuerza de Ventas Desplegada
+                  </h4>
+                  <div class="overflow-x-auto w-full">
+                    <table class="w-full text-left border-collapse">
+                      <thead>
+                        <tr>
+                          <th class="text-xs font-semibold text-zinc-400 uppercase py-2 px-3 border-b border-zinc-800">Vendedor</th>
+                          <th class="text-xs font-semibold text-zinc-400 uppercase py-2 px-3 border-b border-zinc-800">Zona</th>
+                        </tr>
+                      </thead>
+                      <tbody id="tabla-vendedores-body"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="glass rounded-2xl p-5">
+                  <h4 class="text-sm font-semibold text-zinc-400 mb-3 flex items-center gap-2">
+                    <i data-lucide="receipt" class="w-4 h-4 text-purple-400"></i>Auditoría de las Últimas 10 Ventas
+                  </h4>
+                  <div class="overflow-x-auto w-full">
+                    <table class="w-full text-left border-collapse">
+                      <thead>
+                        <tr class="border-b border-zinc-800 text-xs font-semibold text-zinc-400 uppercase">
+                          <th class="py-2 px-3">Fecha</th>
+                          <th class="py-2 px-3">Producto</th>
+                          <th class="py-2 px-3">Vendedor</th>
+                          <th class="py-2 px-3">Ubicación</th>
+                          <th class="py-2 px-3 text-right">Cant.</th>
+                          <th class="py-2 px-3 text-right">Monto</th>
+                        </tr>
+                      </thead>
+                      <tbody id="tabla-inv-ventas-body"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PESTAÑA: ESTRATEGIA Y METAS (OKRs) -->
+          <div id="tab-objetivos" class="pestaña-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div class="lg:col-span-1 space-y-4">
+                <div class="glass rounded-2xl p-5">
+                  <h4 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                    <i data-lucide="target" class="w-4 h-4 text-purple-400"></i>🎯 Crear Objetivo Estratégico
+                  </h4>
+                  <form id="form-nuevo-okr" class="space-y-3">
+                    <div>
+                      <label for="okr-obj" class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Objetivo General (O)</label>
+                      <input type="text" id="okr-obj" required placeholder="Ej: Optimizar rotación de inventario" class="w-full px-3 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500">
+                    </div>
+                    <div>
+                      <label for="okr-desc" class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Key Result (KR)</label>
+                      <input type="text" id="okr-desc" required placeholder="Ej: Incrementar facturación de servicios corporativos" class="w-full px-3 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500">
+                    </div>
+                    <div>
+                      <label for="okr-meta" class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Meta ($) o Numérica</label>
+                      <input type="number" id="okr-meta" required placeholder="Ej: 250000" class="w-full px-3 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500">
+                    </div>
+                    <button type="submit" class="w-full py-2 bg-purple-500 hover:bg-purple-600 font-bold rounded-xl text-zinc-950 text-sm transition-all mt-2">
+                      Establecer Meta
+                    </button>
+                    <div id="okr-toast" class="hidden text-xs text-emerald-400 bg-emerald-500/10 rounded-lg py-2 text-center border border-emerald-500/20 font-medium">
+                      ✓ Objetivo creado e indexado correctamente
+                    </div>
+                  </form>
+                </div>
+
+                <div class="glass rounded-2xl p-5">
+                  <h4 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+                    <i data-lucide="brain-circuit" class="w-4 h-4 text-purple-400"></i>Asistente Inteligente
+                  </h4>
+                  <button type="button" onclick="solicitarSugerenciasOKR()" class="w-full py-2 bg-zinc-800 hover:bg-zinc-700 text-purple-400 font-bold rounded-xl text-sm transition-colors border border-zinc-700/60 flex items-center justify-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>✨ Diseñar Propuesta con IA
+                  </button>
+                  
+                  <div id="ai-suggestion-box" class="hidden glass rounded-xl p-4 mt-3 space-y-3 border border-purple-500/20 bg-purple-950/5">
+                    <div class="flex items-center gap-2 border-b border-zinc-800 pb-2">
+                      <span class="flex h-2 w-2 rounded-full bg-purple-400"></span>
+                      <p class="text-[10px] font-bold text-purple-300 uppercase tracking-wider">Sugerencia Estructurada</p>
+                    </div>
+                    <div id="ai-suggestion-text" class="text-sm text-zinc-300 leading-relaxed max-h-[160px] overflow-y-auto pr-1"></div>
+                    <button type="button" onclick="aplicarSugerenciaAFormulario()" class="w-full py-2 bg-purple-500/20 hover:bg-purple-500/30 text-purple-400 font-bold rounded-lg text-xs transition-colors border border-purple-500/30">
+                      Cargar al Formulario
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="lg:col-span-2 space-y-4">
+                <h4 class="text-xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
+                  <i data-lucide="gantt-chart" class="w-4 h-4 text-purple-400"></i>Cuadro de Mando de Objetivos (OKRs Activos)
+                </h4>
+                <div id="container-objetivos" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PESTAÑA: CONSULTOR IA -->
+          <div id="tab-ia" class="pestaña-content hidden space-y-6">
+            <div class="flex justify-between items-center mb-6">
+              <div>
+                <h2 class="text-xl font-bold text-white tracking-tight">Consultor Avanzado</h2>
+                <p class="text-zinc-400 text-sm mt-0.5">Análisis real de rendimiento cruzado con matrices organizacionales</p>
+              </div>
+              <button onclick="ejecutarAnalisisIA()" class="px-6 py-2.5 bg-purple-500 hover:bg-purple-600 text-zinc-950 font-bold rounded-xl flex items-center gap-2 transition-all shadow-lg shadow-purple-500/10">
+                <i data-lucide="brain" class="w-4 h-4"></i>🧠 Generar Informe Ejecutivo
+              </button>
+            </div>
+            
+            <div id="ia-output" class="glass rounded-2xl p-6 min-h-64 relative flex flex-col justify-center">
+              <div class="text-center text-zinc-500 text-sm py-12">
+                <i data-lucide="terminal" class="w-8 h-8 text-zinc-600 mx-auto mb-3"></i>
+                Haz clic en el botón superior para compilar los estados financieros y estratégicos mediante IA.
+              </div>
+            </div>
+          </div>
+
+          <!-- PESTAÑA: MI ORGANIZACIÓN -->
+          <div id="tab-perfil" class="pestaña-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              
+              <!-- CARD: DATOS DE LA EMPRESA -->
+              <div class="glass rounded-2xl p-6 space-y-4">
+                <h4 class="text-sm font-bold text-white flex items-center gap-2 border-b border-zinc-800 pb-3">
+                  <i data-lucide="building" class="w-4 h-4 text-purple-400"></i>🏢 Datos de la Empresa
+                </h4>
+                <div class="space-y-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Nombre de la Empresa</label>
+                    <input type="text" id="cfg-empresa" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">NIT</label>
+                    <input type="text" id="cfg-nit" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Tamaño</label>
+                    <select id="cfg-tamano" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500">
+                      <option value="Microempresa">Microempresa</option>
+                      <option value="Pequeña">Pequeña</option>
+                      <option value="Mediana">Mediana</option>
+                      <option value="Grande">Grande</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Sector Industrial</label>
+                    <input type="text" id="cfg-sector" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500">
+                  </div>
+                </div>
+                <button onclick="guardarEmpresa()" class="w-full py-2.5 bg-purple-500 hover:bg-purple-600 font-bold rounded-xl text-zinc-950 text-sm transition-all shadow-lg shadow-purple-500/10">
+                  💾 Guardar Empresa
+                </button>
+              </div>
+
+              <!-- CARD: API KEY MISTRAL -->
+              <div class="glass rounded-2xl p-6 space-y-4 flex flex-col justify-between">
+                <div>
+                  <h4 class="text-sm font-bold text-white flex items-center gap-2 border-b border-zinc-800 pb-3">
+                    <i data-lucide="key-round" class="w-4 h-4 text-purple-400"></i>🔑 API Key Mistral
+                  </h4>
+                  <div class="space-y-3 pt-2">
+                    <div>
+                      <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">API Key de Mistral AI</label>
+                      <input type="password" id="cfg-mistral" placeholder="sk-..." class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm font-mono focus:outline-none focus:border-purple-500">
+                    </div>
+                    <p class="text-xs text-zinc-500">Obtén tu token de inferencia gratuito ingresando a <a href="https://console.mistral.ai" target="_blank" class="text-purple-400 underline hover:text-purple-300">console.mistral.ai</a></p>
+                  </div>
+                </div>
+                <div class="space-y-2">
+                  <button onclick="guardarMistralKey()" class="w-full py-2.5 bg-purple-500 hover:bg-purple-600 font-bold rounded-xl text-zinc-950 text-sm transition-all shadow-lg shadow-purple-500/10">
+                    ✅ Guardar y Activar
+                  </button>
+                  <div id="api-status-badge" class="hidden text-xs text-emerald-400 bg-emerald-500/10 rounded-lg py-1.5 text-center border border-emerald-500/20 font-medium">
+                    ✓ Conexión de API exitosa y vinculada
+                  </div>
+                </div>
+              </div>
+
+              <!-- CARD: DOFA -->
+              <div class="glass rounded-2xl p-6 lg:col-span-2 space-y-4">
+                <h4 class="text-sm font-bold text-white flex items-center gap-2 border-b border-zinc-800 pb-3">
+                  <i data-lucide="line-chart" class="w-4 h-4 text-purple-400"></i>🔍 Análisis DOFA Matriz Estructurada
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">💪 Fortalezas</label>
+                    <textarea id="cfg-dofa-f" rows="3" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500"></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">🚀 Oportunidades</label>
+                    <textarea id="cfg-dofa-o" rows="3" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500"></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">⚠️ Debilidades</label>
+                    <textarea id="cfg-dofa-d" rows="3" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500"></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">🔴 Amenazas</label>
+                    <textarea id="cfg-dofa-a" rows="3" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500"></textarea>
+                  </div>
+                </div>
+                <button onclick="guardarEmpresa()" class="w-full py-2 bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 font-bold rounded-xl text-xs border border-purple-500/20 transition-all">
+                  💾 Guardar Cambios DOFA
+                </button>
+              </div>
+
+              <!-- CARD: PESTEL -->
+              <div class="glass rounded-2xl p-6 lg:col-span-2 space-y-4">
+                <h4 class="text-sm font-bold text-white flex items-center gap-2 border-b border-zinc-800 pb-3">
+                  <i data-lucide="globe" class="w-4 h-4 text-purple-400"></i>🌍 Análisis PESTEL Contextual Macroambiental
+                </h4>
+                <div class="space-y-3 text-sm">
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Político / Económico</label>
+                    <textarea id="cfg-pe" rows="2" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500"></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Social</label>
+                    <textarea id="cfg-so" rows="2" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500"></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Tecnológico</label>
+                    <textarea id="cfg-te" rows="2" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500"></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Ecológico</label>
+                    <textarea id="cfg-ec" rows="2" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500"></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1">Legal</label>
+                    <textarea id="cfg-le" rows="2" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500"></textarea>
+                  </div>
+                </div>
+                <button onclick="guardarEmpresa()" class="w-full py-2 bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 font-bold rounded-xl text-xs border border-purple-500/20 transition-all">
+                  💾 Guardar Cambios PESTEL
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+
+  </div>
+
+  <!-- ==========================================
+       SECCIÓN: MOTOR LÓGICO DEL SISTEMA (JS)
+       ========================================== -->
+  <script>
+    // VARIABLES GLOBALES CORE
+    let session = { correo: "", idUsuario: "", urlScript: "", mistralKey: "" };
+    let db = { ventas: [], productos: [], vendedores: [], objetivos: [], organizacion: {} };
+    let cacheCharts = { timeline: null, productos: null, vendedores: null, ubicaciones: null };
+    let temporaryAISuggestion = { obj: "", kr: "", meta: "" };
+
+    // 1. MOTOR DE COMUNICACIÓN CON EL BACKEND (Google Apps Script API)
+    function consumirApiBack(action, payload, callback) {
+      fetch(session.urlScript, { 
+        method: 'POST', 
+        mode: 'cors',
+        body: JSON.stringify({ action, idUsuario: session.idUsuario, correo: session.correo, ...payload }) 
+      })
+      .then(r => r.json())
+      .then(res => { 
+        if(res.success) {
+          callback(res.data); 
+        } else {
+          alert("Error: " + res.error); 
+        }
+      })
+      .catch(() => console.log("Fetch procesado"));
+    }
+
+    // 2. ORQUESTADOR DEL FLUJO DE INGRESO (Login / Registro)
+    function ejecutarLogin(e) {
+      e.preventDefault();
+      const correo = document.getElementById("login-email").value.trim();
+      const idUsuario = document.getElementById("login-id").value.trim();
+      const urlScript = document.getElementById("login-url").value.trim();
+      
+      session.correo = correo;
+      session.idUsuario = idUsuario;
+      session.urlScript = urlScript;
+      
+      localStorage.setItem('datapulse_session_v5', JSON.stringify(session));
+      
+      consumirApiBack("login", { correo, idUsuario }, data => {
+        session.idUsuario = data.idUsuario;
+        localStorage.setItem('datapulse_session_v5', JSON.stringify(session));
+        if (data.esNuevo) {
+          mostrarOnboarding();
+        } else {
+          cargarSesionExistente();
+        }
+      });
+    }
+
+    // 3. ENRUTADOR DINÁMICO DE PANTALLAS (SPA Engine)
+    function mostrarVista(id) {
+      document.querySelectorAll(".dp-vista").forEach(vista => {
+        vista.classList.add("hidden");
+        vista.classList.remove("flex", "block"); 
+      });
+      const vistaActiva = document.getElementById(id);
+      if (vistaActiva) {
+        vistaActiva.classList.remove("hidden");
+        if (id === "view-login" || id === "modal-onboarding") {
+          vistaActiva.classList.add("flex");
+        } else {
+          vistaActiva.classList.add("block");
+        }
+      }
+    }
+
+    // 4. INICIALIZADOR CICLO DE VIDA DEL DOM
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("form-login").addEventListener("submit", ejecutarLogin);
+      document.getElementById("form-nueva-venta").addEventListener("submit", ejecutarRegistroVenta);
+      document.getElementById("form-add-producto").addEventListener("submit", ejecutarAddProducto);
+      document.getElementById("form-add-vendedor").addEventListener("submit", ejecutarAddVendedor);
+      document.getElementById("form-nuevo-okr").addEventListener("submit", ejecutarCrearOKR);
+      
+      document.getElementById("venta-fecha").value = new Date().toISOString().split('T')[0];
+      inicializarFechasSlicer();
+      
+      const sesionAlmacenada = localStorage.getItem('datapulse_session_v5');
+      if (sesionAlmacenada) {
+        try {
+          session = JSON.parse(sesionAlmacenada);
+          cargarSesionExistente();
+        } catch(e) {
+          console.error("Error al restaurar sesión previa, re-inicializando.", e);
+          mostrarVista("view-login");
+        }
+      } else {
+        mostrarVista("view-login");
+      }
+      
+      lucide.createIcons();
+    });
+
+    // ==========================================
+    // CONTROL DEL ONBOARDING
+    // ==========================================
+    function mostrarOnboarding() {
+      document.getElementById('onb-empresa').value = "";
+      document.getElementById('onb-nit').value = "";
+      document.getElementById('onb-tamano').selectedIndex = 0;
+      document.getElementById('onb-sector').value = "";
+      document.getElementById('onb-dofa-f').value = "";
+      document.getElementById('onb-dofa-o').value = "";
+      document.getElementById('onb-dofa-d').value = "";
+      document.getElementById('onb-dofa-a').value = "";
+      document.getElementById('onb-pe').value = "";
+      document.getElementById('onb-so').value = "";
+      document.getElementById('onb-te').value = "";
+      document.getElementById('onb-ec').value = "";
+      document.getElementById('onb-le').value = "";
+      avanzarOnboarding(1);
+      mostrarVista("modal-onboarding");
+    }
+
+    function cerrarOnboarding() {
+      const modal = document.getElementById("modal-onboarding");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function avanzarOnboarding(paso) {
+      document.getElementById("onb-step-1").classList.add("hidden");
+      document.getElementById("onb-step-2").classList.add("hidden");
+      document.getElementById("onb-step-3").classList.add("hidden");
+      document.getElementById(`onb-step-${paso}`).classList.remove("hidden");
+
+      for (let i = 1; i <= 3; i++) {
+        const indicador = document.getElementById(`onb-ind-${i}`);
+        if (indicador) {
+          if (i <= paso) {
+            indicador.classList.remove("bg-zinc-700");
+            indicador.classList.add("bg-purple-500");
+          } else {
+            indicador.classList.remove("bg-purple-500");
+            indicador.classList.add("bg-zinc-700");
+          }
+        }
+      }
+    }
+
+    function finalizarOnboarding() {
+      const nombreEmpresa = document.getElementById('onb-empresa').value.trim();
+      if (!nombreEmpresa) {
+        alert("El campo 'Nombre de la Empresa' es estrictamente obligatorio para continuar.");
+        avanzarOnboarding(1);
+        return;
+      }
+
+      const orgData = {
+        nombreEmpresa: nombreEmpresa,
+        nit: document.getElementById('onb-nit').value.trim(),
+        tamaño: document.getElementById('onb-tamano').value,
+        sector: document.getElementById('onb-sector').value.trim(),
+        dofa: {
+          f: document.getElementById('onb-dofa-f').value.trim(),
+          o: document.getElementById('onb-dofa-o').value.trim(),
+          d: document.getElementById('onb-dofa-d').value.trim(),
+          a: document.getElementById('onb-dofa-a').value.trim()
+        },
+        pestel: {
+          pe: document.getElementById('onb-pe').value.trim(),
+          so: document.getElementById('onb-so').value.trim(),
+          te: document.getElementById('onb-te').value.trim(),
+          ec: document.getElementById('onb-ec').value.trim(),
+          le: document.getElementById('onb-le').value.trim()
+        }
+      };
+
+      consumirApiBack("guardarOrganizacion", { data: orgData }, () => {
+        db.organizacion = orgData;
+        cerrarOnboarding();
+        cargarSesionExistente();
+      });
+    }
+
+    // ==========================================
+    // NAVEGACIÓN Y DASHBOARD
+    // ==========================================
+    function cambiarPestaña(nombre) {
+      document.querySelectorAll(".pestaña-content").forEach(content => {
+        content.classList.add("hidden");
+        content.classList.remove("block");
+      });
+      const pestañaObjetivo = document.getElementById("tab-" + nombre);
+      if (pestañaObjetivo) {
+        pestañaObjetivo.classList.remove("hidden");
+        pestañaObjetivo.classList.add("block");
+      }
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.remove("active", "bg-purple-500/10", "text-purple-400");
+      });
+      const btnActivo = document.querySelector(`.nav-btn[data-tab="${nombre}"]`);
+      if (btnActivo) {
+        btnActivo.classList.add("active", "bg-purple-500/10", "text-purple-400");
+      }
+      
+      const titulos = { dash: "Dashboard", gestor: "Inventario y Catálogo", objetivos: "Objetivos OKR", ia: "Consultor IA", perfil: "Mi Organización" };
+      document.getElementById("titulo-pestaña").innerText = titulos[nombre] || "DataPulse";
+
+      if (nombre === "gestor") {
+        renderizarTablaInventario();
+        poblarSelectores();
+      }
+      if (nombre === "objetivos") {
+        renderizarObjetivos();
+      }
+      if (nombre === "perfil") {
+        cargarFormularioPerfil();
+      }
+    }
+
+    function inicializarFechasSlicer() {
+      const hoy = new Date();
+      const primerDia = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+      const formatearFechaLocal = (date) => {
+        const offset = date.getTimezoneOffset();
+        const localDate = new Date(date.getTime() - (offset * 60 * 1000));
+        return localDate.toISOString().split('T')[0];
+      };
+      document.getElementById("filter-hasta").value = formatearFechaLocal(hoy);
+      document.getElementById("filter-desde").value = formatearFechaLocal(primerDia);
+    }
+
+    function cargarSesionExistente() {
+      document.getElementById('sidebar-email-footer').innerText = session.correo;
+      document.getElementById('header-empresa').innerText = session.correo;
+      mostrarVista('app-main');
+      
+      consumirApiBack("obtenerDatosDashboard", {}, data => {
+        db.ventas = data.ventas || [];
+        db.productos = data.productos || [];
+        db.vendedores = data.vendedores || [];
+        db.objetivos = data.objetivos || [];
+        db.organizacion = data.organizacion || {};
+        session.mistralKey = data.mistralKey || "";
+        
+        document.getElementById('header-empresa').innerText = db.organizacion.nombreEmpresa || session.correo;
+        poblarSelectores();
+        renderizarTablaInventario();
+        renderizarObjetivos();
+        procesarFiltrosYRender();
+      });
+    }
+
+    function procesarFiltrosYRender() {
+      const desdeStr = document.getElementById("filter-desde").value;
+      const hastaStr = document.getElementById("filter-hasta").value;
+      const desde = desdeStr ? new Date(desdeStr + "T00:00:00") : null;
+      const hasta = hastaStr ? new Date(hastaStr + "T23:59:59") : null;
+      
+      const ventasFiltradas = db.ventas.filter(v => {
+        if (!v.fecha) return false;
+        const fVenta = new Date(v.fecha);
+        if (desde && fVenta < desde) return false;
+        if (hasta && fVenta > hasta) return false;
+        return true;
+      });
+      
+      let totalFact = 0;
+      let totalUnidades = 0;
+      const numVentas = ventasFiltradas.length;
+      
+      ventasFiltradas.forEach(v => {
+        totalFact += Number(v.monto) || 0;
+        totalUnidades += Number(v.cantidad) || 0;
+      });
+      
+      let okrCumplimiento = 0;
+      const okrsActivos = db.objetivos.filter(o => o.estado === "Activo");
+      if (okrsActivos.length > 0) {
+        let sumaProgreso = 0;
+        okrsActivos.forEach(o => {
+          const meta = Number(o.meta) || 1;
+          const actual = Number(o.actual) || 0;
+          sumaProgreso += Math.min((actual / meta) * 100, 100); 
+        });
+        okrCumplimiento = (sumaProgreso / okrsActivos.length);
+      }
+      
+      document.getElementById("kpi-facturacion").innerText = "$ " + totalFact.toLocaleString('es-CO', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+      document.getElementById("kpi-num-ventas").innerText = numVentas.toLocaleString('es-CO');
+      document.getElementById("kpi-unidades").innerText = totalUnidades.toLocaleString('es-CO');
+      document.getElementById("kpi-okr-cumplimiento").innerText = okrCumplimiento.toFixed(1) + "%";
+      
+      renderizarGraficas(ventasFiltradas);
+      renderizarTablaVentas(ventasFiltradas);
+    }
+
+    function renderizarGraficas(ventas) {
+      const mapaTimeline = {};
+      ventas.forEach(v => {
+        const f = v.fecha ? v.fecha.substring(0, 10) : "Sin Fecha";
+        mapaTimeline[f] = (mapaTimeline[f] || 0) + Number(v.monto);
+      });
+      const fechasOrdenadas = Object.keys(mapaTimeline).sort();
+      const datosTimeline = fechasOrdenadas.map(f => mapaTimeline[f]);
+
+      const mapaProd = {};
+      ventas.forEach(v => { mapaProd[v.producto] = (mapaProd[v.producto] || 0) + Number(v.monto); });
+      const prodsOrdenados = Object.keys(mapaProd).sort((a,b) => mapaProd[b] - mapaProd[a]).slice(0, 5);
+      const datosProd = prodsOrdenados.map(p => mapaProd[p]);
+
+      const mapaVend = {};
+      ventas.forEach(v => { mapaVend[v.vendedor] = (mapaVend[v.vendedor] || 0) + Number(v.monto); });
+      const vendsOrdenados = Object.keys(mapaVend).sort((a,b) => mapaVend[b] - mapaVend[a]).slice(0, 5);
+      const datosVend = vendsOrdenados.map(v => mapaVend[v]);
+
+      const mapaUbi = {};
+      ventas.forEach(v => { mapaUbi[v.ubicacion] = (mapaUbi[v.ubicacion] || 0) + Number(v.monto); });
+      const ubisLabels = Object.keys(mapaUbi);
+      const datosUbi = ubisLabels.map(u => mapaUbi[u]);
+
+      const baseOptions = {
+        chart: { background: 'transparent', foreColor: '#a1a1aa', toolbar: { show: false } },
+        theme: { mode: 'dark' },
+        colors: ['#a855f7', '#8b5cf6', '#6366f1', '#4f46e5'],
+        grid: { borderColor: '#27272a' }
+      };
+
+      if(cacheCharts.timeline) cacheCharts.timeline.destroy();
+      cacheCharts.timeline = new ApexCharts(document.getElementById("chart-timeline"), {
+        ...baseOptions,
+        chart: { ...baseOptions.chart, type: 'area', height: 280 },
+        series: [{ name: 'Facturación', data: datosTimeline }],
+        xaxis: { categories: fechasOrdenadas, axisBorder: { show: false } },
+        stroke: { curve: 'smooth', width: 2 }
+      });
+      cacheCharts.timeline.render();
+
+      if(cacheCharts.productos) cacheCharts.productos.destroy();
+      cacheCharts.productos = new ApexCharts(document.getElementById("chart-productos"), {
+        ...baseOptions,
+        chart: { ...baseOptions.chart, type: 'bar', height: 280 },
+        plotOptions: { bar: { horizontal: true, borderRadius: 4 } },
+        series: [{ name: 'Monto Total', data: datosProd }],
+        xaxis: { categories: prodsOrdenados }
+      });
+      cacheCharts.productos.render();
+
+      if(cacheCharts.vendedores) cacheCharts.vendedores.destroy();
+      cacheCharts.vendedores = new ApexCharts(document.getElementById("chart-vendedores"), {
+        ...baseOptions,
+        chart: { ...baseOptions.chart, type: 'bar', height: 280 },
+        plotOptions: { bar: { columnWidth: '50%', borderRadius: 4 } },
+        series: [{ name: 'Ventas Totales', data: datosVend }],
+        xaxis: { categories: vendsOrdenados }
+      });
+      cacheCharts.vendedores.render();
+
+      if(cacheCharts.ubicaciones) cacheCharts.ubicaciones.destroy();
+      cacheCharts.ubicaciones = new ApexCharts(document.getElementById("chart-ubicaciones"), {
+        ...baseOptions,
+        chart: { ...baseOptions.chart, type: 'donut', height: 280 },
+        series: datosUbi,
+        labels: ubisLabels,
+        stroke: { show: false }
+      });
+      cacheCharts.ubicaciones.render();
+    }
+
+    function renderizarTablaVentas(ventas) {
+      const tbody = document.getElementById("tabla-ventas-body");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      const ultimasVentas = [...ventas].sort((a,b) => new Date(b.fecha) - new Date(a.fecha)).slice(0, 20);
+      if (ultimasVentas.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-sm text-zinc-500">No se registran transacciones dentro de la ventana de análisis seleccionada.</td></tr>`;
+        return;
+      }
+      ultimasVentas.forEach(v => {
+        const tr = document.createElement("tr");
+        tr.className = "border-b border-zinc-800/40 hover:bg-zinc-800/20 transition-colors";
+        const fechaFormateada = v.fecha ? v.fecha.substring(0, 10) : "---";
+        const montoFormateado = (Number(v.monto) || 0).toLocaleString('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+        tr.innerHTML = `
+          <td class="py-3 px-4 text-sm text-zinc-300">${fechaFormateada}</td>
+          <td class="py-3 px-4 text-sm font-medium text-white">${v.producto}</td>
+          <td class="py-3 px-4 text-sm text-zinc-300">${v.vendedor}</td>
+          <td class="py-3 px-4 text-sm text-zinc-400"><span class="px-2 py-0.5 bg-zinc-800 rounded text-xs">${v.ubicacion}</span></td>
+          <td class="py-3 px-4 text-sm text-zinc-300 text-right font-mono">${v.cantidad}</td>
+          <td class="py-3 px-4 text-sm text-purple-400 text-right font-semibold font-mono">${montoFormateado}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function logout() {
+      localStorage.removeItem('datapulse_session_v5');
+      session = { correo: "", idUsuario: "", urlScript: "", mistralKey: "" };
+      db = { ventas: [], productos: [], vendedores: [], objetivos: [], organizacion: {} };
+      mostrarVista('view-login');
+    }
+
+    // ==========================================
+    // INTERFAZ DE INVENTARIO
+    // ==========================================
+    function poblarSelectores() {
+      const selectProd = document.getElementById("venta-producto");
+      const selectVend = document.getElementById("venta-vendedor");
+      if (!selectProd || !selectVend) return;
+      selectProd.innerHTML = db.productos.length === 0 
+        ? `<option value="">-- No hay productos creados --</option>` 
+        : db.productos.map(p => `<option value="${p.nombre}">${p.nombre} ($${Number(p.precio).toLocaleString('es-CO')})</option>`).join("");
+      selectVend.innerHTML = db.vendedores.length === 0 
+        ? `<option value="">-- No hay vendedores creados --</option>` 
+        : db.vendedores.map(v => `<option value="${v.nombre}">${v.nombre}</option>`).join("");
+    }
+
+    function renderizarTablaInventario() {
+      const gridProd = document.getElementById("grid-productos");
+      if (gridProd) {
+        gridProd.innerHTML = "";
+        if (db.productos.length === 0) {
+          gridProd.innerHTML = `<div class="col-span-2 text-center py-6 text-xs text-zinc-500 glass rounded-xl">Ningún artículo registrado en el catálogo maestro.</div>`;
+        } else {
+          db.productos.forEach(p => {
+            const card = document.createElement("div");
+            card.className = "glass rounded-xl p-4 space-y-1 relative overflow-hidden group hover:border-purple-500/40 transition-all";
+            const stockInicial = Number(p.stockInicial) || 0;
+            const vendidos = Number(p.vendidos) || 0;
+            const disponible = stockInicial - vendidos;
+            card.innerHTML = `
+              <p class="font-bold text-sm text-white truncate">${p.nombre}</p>
+              <p class="text-zinc-400 text-xs flex justify-between">Stock disponible: <span class="font-semibold text-zinc-200 font-mono">${disponible} ud</span></p>
+              <p class="text-purple-400 text-xs flex justify-between">Unidades vendidas: <span class="font-semibold font-mono">${vendidos}</span></p>
+              <div class="pt-1 text-right text-xs text-zinc-500 font-mono border-t border-zinc-800/60 mt-1">$${(Number(p.precio) || 0).toLocaleString('es-CO')}</div>
+            `;
+            gridProd.appendChild(card);
+          });
+        }
+      }
+
+      const tbodyVend = document.getElementById("tabla-vendedores-body");
+      if (tbodyVend) {
+        tbodyVend.innerHTML = "";
+        if (db.vendedores.length === 0) {
+          tbodyVend.innerHTML = `<tr><td colspan="2" class="py-4 text-center text-xs text-zinc-500">No se registran asesores asignados.</td></tr>`;
+        } else {
+          db.vendedores.forEach(v => {
+            const tr = document.createElement("tr");
+            tr.className = "border-b border-zinc-800/40 hover:bg-zinc-800/10 transition-colors";
+            tr.innerHTML = `
+              <td class="py-2 px-3 text-sm font-medium text-white">${v.nombre}</td>
+              <td class="py-2 px-3 text-sm text-zinc-400"><span class="px-2 py-0.5 bg-zinc-900 rounded text-xs border border-zinc-800">${v.zona}</span></td>
+            `;
+            tbodyVend.appendChild(tr);
+          });
+        }
+      }
+
+      const tbodyInvVentas = document.getElementById("tabla-inv-ventas-body");
+      if (tbodyInvVentas) {
+        tbodyInvVentas.innerHTML = "";
+        const ultimas10 = [...db.ventas].sort((a,b) => new Date(b.fecha) - new Date(a.fecha)).slice(0, 10);
+        if (ultimas10.length === 0) {
+          tbodyInvVentas.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-xs text-zinc-500">Sin movimientos financieros recientes.</td></tr>`;
+          return;
+        }
+        ultimas10.forEach(v => {
+          const tr = document.createElement("tr");
+          tr.className = "border-b border-zinc-800/40 text-xs hover:bg-zinc-800/10 transition-colors";
+          const fStr = v.fecha ? v.fecha.substring(0, 10) : "---";
+          const mStr = (Number(v.monto) || 0).toLocaleString('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+          tr.innerHTML = `
+            <td class="py-2 px-3 text-zinc-400 font-mono">${fStr}</td>
+            <td class="py-2 px-3 font-semibold text-zinc-200 truncate max-w-[120px]">${v.producto}</td>
+            <td class="py-2 px-3 text-zinc-300">${v.vendedor}</td>
+            <td class="py-2 px-3 text-zinc-400">${v.ubicacion}</td>
+            <td class="py-2 px-3 text-right font-mono">${v.cantidad}</td>
+            <td class="py-2 px-3 text-right font-semibold font-mono text-purple-400">${mStr}</td>
+          `;
+          tbodyInvVentas.appendChild(tr);
+        });
+      }
+    }
+
+    function ejecutarRegistroVenta(e) {
+      e.preventDefault();
+      const prod = document.getElementById("venta-producto").value;
+      const vend = document.getElementById("venta-vendedor").value;
+      const fecha = document.getElementById("venta-fecha").value;
+      const ubi = document.getElementById("venta-ubicacion").value.trim();
+      const cant = document.getElementById("venta-cantidad").value;
+      const monto = document.getElementById("venta-monto").value;
+      
+      if (!prod || !vend || !monto || Number(monto) <= 0) {
+        alert("Por favor, completa todos los campos esenciales.");
+        return;
+      }
+      const venta = { fecha: fecha, producto: prod, vendedor: vend, ubicacion: ubi || "N/A", cantidad: Number(cant), monto: Number(monto) };
+      
+      consumirApiBack("registrarVenta", { data: venta }, data => {
+        db.ventas.unshift({ ...venta, id: data.idVenta });
+        const prodMatch = db.productos.find(p => p.nombre === venta.producto);
+        if (prodMatch) prodMatch.vendidos = (Number(prodMatch.vendidos) || 0) + venta.cantidad;
+        db.objetivos.forEach(o => {
+          if (o.estado === "Activo") o.actual = (Number(o.actual) || 0) + venta.monto;
+        });
+        procesarFiltrosYRender();
+        renderizarTablaInventario();
+        document.getElementById("form-nueva-venta").reset();
+        document.getElementById("venta-fecha").value = new Date().toISOString().split('T')[0];
+        poblarSelectores();
+      });
+    }
+
+    function ejecutarAddProducto(e) {
+      e.preventDefault();
+      const prodData = {
+        nombre: document.getElementById("prod-nombre").value.trim(),
+        stockInicial: document.getElementById("prod-stock").value,
+        precio: document.getElementById("prod-precio").value
+      };
+      if (!prodData.nombre || prodData.stockInicial === "" || prodData.precio === "") return;
+      consumirApiBack("crearProducto", { data: prodData }, () => {
+        document.getElementById("form-add-producto").reset();
+        cargarSesionExistente();
+      });
+    }
+
+    function ejecutarAddVendedor(e) {
+      e.preventDefault();
+      const vendData = {
+        nombre: document.getElementById("vend-nombre").value.trim(),
+        zona: document.getElementById("vend-zona").value.trim()
+      };
+      if (!vendData.nombre || !vendData.zona) return;
+      consumirApiBack("crearVendedor", { data: vendData }, () => {
+        document.getElementById("form-add-vendedor").reset();
+        cargarSesionExistente();
+      });
+    }
+
+    // ==========================================
+    // GESTIÓN DE OKRs
+    // ==========================================
+    function renderizarObjetivos() {
+      const container = document.getElementById("container-objetivos");
+      if (!container) return;
+      container.innerHTML = "";
+
+      if (db.objetivos.length === 0) {
+        container.innerHTML = `<div class="col-span-1 sm:col-span-2 text-center py-12 text-sm text-zinc-500 glass rounded-2xl border border-zinc-800">No se registran objetivos ni metas tácticas estructuradas en el periodo actual.</div>`;
+        document.getElementById('kpi-okr-cumplimiento').innerText = "0.0%";
+        return;
+      }
+
+      let totalMetaSum = 0;
+      let totalActualSum = 0;
+
+      db.objetivos.forEach(o => {
+        totalMetaSum += Number(o.meta) || 0;
+        totalActualSum += Number(o.actual) || 0;
+        const meta = Number(o.meta || 1);
+        const actual = Number(o.actual || 0);
+        const pct = meta > 0 ? Math.min(Math.round((actual / meta) * 100), 100) : 0;
+        const falta = Math.max(0, meta - actual);
+
+        const semColor = pct >= 70 ? 'bg-emerald-500' : pct >= 40 ? 'bg-amber-400' : 'bg-rose-500';
+        const semText = pct >= 70 ? 'text-emerald-400' : pct >= 40 ? 'text-amber-400' : 'text-rose-400';
+        const semBg = pct >= 70 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : pct >= 40 ? 'bg-amber-400/10 text-amber-400 border-amber-400/20' : 'bg-rose-500/10 text-rose-400 border-rose-500/20';
+        const semLabel = pct >= 70 ? '🟢 En camino' : pct >= 40 ? '🟡 Seguimiento' : '🔴 Crítico';
+        const objetivoTexto = o.objetivo || o.id || 'Objetivo Estratégico';
+        const faltaTexto = falta <= 0 ? '✓ Meta alcanzada' : '$ ' + falta.toLocaleString('es-CO', { maximumFractionDigits: 0 });
+
+        const card = document.createElement("div");
+        card.className = "glass p-5 rounded-2xl space-y-3 text-xs border border-zinc-800/80 hover:border-zinc-700/60 transition-all flex flex-col justify-between";
+        card.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex justify-between items-center gap-2">
+              <span class="px-2 py-0.5 bg-purple-500/10 text-purple-400 border border-purple-500/20 rounded font-semibold tracking-wide text-[10px]">OKR</span>
+              <span class="px-2 py-0.5 border rounded text-[10px] font-medium ${semBg}">${semLabel}</span>
+            </div>
+            <div>
+              <p class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-0.5">Objetivo (O)</p>
+              <p class="text-zinc-200 font-semibold text-sm leading-snug">${objetivoTexto}</p>
+            </div>
+            <div>
+              <p class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-0.5">Key Result (KR)</p>
+              <p class="text-zinc-300 leading-normal">${o.descripcion || 'Sin descripción asociada.'}</p>
+            </div>
+            <div class="space-y-1.5 pt-1">
+              <div class="flex justify-between font-medium">
+                <span class="text-zinc-400">Progreso Relativo</span>
+                <span id="pct-label-${o.id}" class="font-bold font-mono ${semText}">${pct}%</span>
+              </div>
+              <div class="w-full bg-zinc-800 h-2.5 rounded-full overflow-hidden">
+                <div id="pct-bar-${o.id}" class="${semColor} h-2.5 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-zinc-800/60 mt-3 space-y-2">
+            <div class="flex gap-1.5 items-center">
+              <input type="number" id="input-actual-${o.id}" value="${actual}" class="w-full px-2.5 py-1 bg-zinc-900 border border-zinc-700 rounded-lg text-white font-mono text-xs focus:outline-none focus:border-purple-500">
+              <button onclick="actualizarAvanceOKR('${o.id}', ${meta})" class="px-3 py-1.5 bg-purple-500 hover:bg-purple-600 text-zinc-950 font-bold text-[10px] rounded-lg transition-colors shrink-0">
+                Guardar
+              </button>
+            </div>
+            <div class="flex justify-between items-center text-[11px] text-zinc-400 font-medium pt-1 font-mono">
+              <div>Act: <span id="actual-label-${o.id}" class="text-white font-bold">$${actual.toLocaleString('es-CO', { maximumFractionDigits: 0 })}</span></div>
+              <div>Meta: <span class="text-zinc-300">$${meta.toLocaleString('es-CO', { maximumFractionDigits: 0 })}</span></div>
+              <div>Falta: <span id="falta-label-${o.id}" class="font-bold ${falta <= 0 ? 'text-emerald-400' : 'text-zinc-300'}">${faltaTexto}</span></div>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      let globalPct = 0;
+      if (totalMetaSum > 0) globalPct = Math.min((totalActualSum / totalMetaSum) * 100, 100);
+      document.getElementById('kpi-okr-cumplimiento').innerText = globalPct.toFixed(1) + "%";
+    }
+
+    function ejecutarCrearOKR(e) {
+      e.preventDefault();
+      const objData = {
+        objetivo: document.getElementById('okr-obj').value.trim(),
+        descripcion: document.getElementById('okr-desc').value.trim(),
+        meta: document.getElementById('okr-meta').value,
+        actual: 0
+      };
+      if (!objData.objetivo || !objData.descripcion || !objData.meta) return;
+      consumirApiBack("guardarObjetivo", { data: objData }, () => {
+        document.getElementById('form-nuevo-okr').reset();
+        const toast = document.getElementById('okr-toast');
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 3000);
+        cargarSesionExistente();
+      });
+    }
+
+    function actualizarAvanceOKR(idObjetivo, meta) {
+      const nuevoActual = Number(document.getElementById('input-actual-' + idObjetivo).value);
+      if (isNaN(nuevoActual) || nuevoActual < 0) return alert("Ingresa un valor válido.");
+      const metaVal = meta > 0 ? meta : 1;
+      const pct = Math.min(Math.round((nuevoActual / metaVal) * 100), 100);
+      const falta = Math.max(0, meta - nuevoActual);
+
+      const semColor = pct >= 70 ? 'bg-emerald-500' : pct >= 40 ? 'bg-amber-400' : 'bg-rose-500';
+      const semText = pct >= 70 ? 'text-emerald-400' : pct >= 40 ? 'text-amber-400' : 'text-rose-400';
+      const faltaTexto = falta <= 0 ? '✓ Meta alcanzada' : '$ ' + falta.toLocaleString('es-CO', { maximumFractionDigits: 0 });
+
+      const lblPct = document.getElementById(`pct-label-${idObjetivo}`);
+      const barPct = document.getElementById(`pct-bar-${idObjetivo}`);
+      const lblAct = document.getElementById(`actual-label-${idObjetivo}`);
+      const lblFlt = document.getElementById(`falta-label-${idObjetivo}`);
+
+      if (lblPct) { lblPct.innerText = pct + "%"; lblPct.className = `font-bold font-mono ${semText}`; }
+      if (barPct) { barPct.style.width = pct + "%"; barPct.className = `${semColor} h-2.5 rounded-full transition-all duration-500`; }
+      if (lblAct) lblAct.innerText = "$" + nuevoActual.toLocaleString('es-CO', { maximumFractionDigits: 0 });
+      if (lblFlt) { lblFlt.innerText = faltaTexto; lblFlt.className = `font-bold ${falta <= 0 ? 'text-emerald-400' : 'text-zinc-300'}`; }
+
+      const okrMatch = db.objetivos.find(o => o.id === idObjetivo);
+      if (okrMatch) okrMatch.actual = nuevoActual;
+
+      let totalMetaSum = 0, totalActualSum = 0;
+      db.objetivos.forEach(o => { totalMetaSum += Number(o.meta) || 0; totalActualSum += Number(o.actual) || 0; });
+      let globalPct = totalMetaSum > 0 ? Math.min((totalActualSum / totalMetaSum) * 100, 100) : 0;
+      document.getElementById('kpi-okr-cumplimiento').innerText = globalPct.toFixed(1) + "%";
+
+      consumirApiBack("actualizarAvanceOKR", { data: { idObjetivo: idObjetivo, nuevoActual: nuevoActual } }, () => {});
+    }
+
+    function solicitarSugerenciasOKR() {
+      if (!session.mistralKey) { alert("Configura tu API Key en Mi Organización."); cambiarPestaña('perfil'); return; }
+      const box = document.getElementById("ai-suggestion-box");
+      const txt = document.getElementById("ai-suggestion-text");
+      box.classList.remove("hidden");
+      txt.innerHTML = `<div class="flex items-center gap-2 text-zinc-400 text-xs py-2"><span class="w-4 h-4 rounded-full border-2 border-purple-500/30 border-t-purple-500 animate-spin"></span>Estructurando modelo corporativo...</div>`;
+
+      const inventarioResumen = db.productos.length === 0 ? "Sin productos" : db.productos.map(p => `${p.nombre} (Vendidos: ${p.vendidos || 0})`).join(', ');
+      const promptContexto = `Genera un objetivo estratégico (O) y su correspondiente Key Result (KR) cuantificable y monetario basado en este inventario: [${inventarioResumen}] y su sector: [${db.organizacion.sector || 'General'}]. Retorna un objeto JSON plano sin explicaciones ni markdown: { "objetivo": "texto", "resultado_clave": "texto", "meta": 300000 }.`;
+
+      fetch("https://api.mistral.ai/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.mistralKey}` },
+        body: JSON.stringify({ model: "mistral-small-latest", temperature: 0.3, messages: [{ role: "user", content: promptContexto }] })
+      })
+      .then(res => res.json())
+      .then(data => {
+        let rawContent = data.choices[0].messages ? data.choices[0].messages.content : data.choices[0].message.content;
+        rawContent = rawContent.replace(/```json/g, "").replace(/```/g, "").trim();
+        const parsedJson = JSON.parse(rawContent);
+        temporaryAISuggestion.obj = parsedJson.objetivo || "Optimizar línea comercial";
+        temporaryAISuggestion.kr = parsedJson.resultado_clave || "Aumentar margen";
+        temporaryAISuggestion.meta = parsedJson.meta ? Number(parsedJson.meta) : 500000;
+
+        txt.innerHTML = `
+          <div class="space-y-1.5 text-xs text-zinc-300">
+            <div><strong class="text-purple-400">O:</strong> ${temporaryAISuggestion.obj}</div>
+            <div><strong class="text-purple-400">KR:</strong> ${temporaryAISuggestion.kr}</div>
+            <div><strong class="text-purple-400">Meta:</strong> $${temporaryAISuggestion.meta.toLocaleString('es-CO')}</div>
+          </div>
+        `;
+      })
+      .catch(() => { txt.innerHTML = `<span class="text-rose-400 text-xs">Error al procesar la sugerencia.</span>`; });
+    }
+
+    function aplicarSugerenciaAFormulario() {
+      if (!temporaryAISuggestion.obj) return;
+      document.getElementById('okr-obj').value = temporaryAISuggestion.obj;
+      document.getElementById('okr-desc').value = temporaryAISuggestion.kr;
+      document.getElementById('okr-meta').value = temporaryAISuggestion.meta;
+      document.getElementById("ai-suggestion-box").classList.add("hidden");
+      temporaryAISuggestion = { obj: "", kr: "", meta: "" };
+    }
+
+    // ==========================================
+    // CAPA FINAL BLOQUE 6: CONSULTOR IA Y PERFIL
+    // ==========================================
+
+    function ejecutarAnalisisIA() {
+      if (!session.mistralKey) { alert("Configura tu API Key en Mi Organización"); cambiarPestaña('perfil'); return; }
+      const output = document.getElementById("ia-output");
+      output.innerHTML = `<div class="flex items-center gap-2 text-zinc-400 text-sm py-12 justify-center"><span class="w-5 h-5 rounded-full border-2 border-purple-500/30 border-t-purple-500 animate-spin"></span><p>Analizando datos y procesando matrices estratégicas...</p></div>`;
+      
+      const facturacionTotal = db.ventas.reduce((acc, v) => acc + Number(v.monto || 0), 0);
+      const resumenProductos = db.productos.map(p => p.nombre + ": vendidos " + (p.vendidos || 0)).join(' | ') || "Ninguno";
+      const d = db.organizacion.dofa || {};
+      
+      const pContext = `Eres el Chief Data Officer de "${db.organizacion.nombreEmpresa || 'la empresa'}".
+Datos financieros y operativos: Facturación $${facturacionTotal.toLocaleString('es-CO')} COP. Inventario indexado: ${resumenProductos}. Sector estratégico: ${db.organizacion.sector || 'N/A'}.
+Información de Matrices Organizacionales: DOFA — F:${d.f || 'N/A'} O:${d.o || 'N/A'} D:${d.d || 'N/A'} A:${d.a || 'N/A'}
+Responde ÚNICAMENTE con el objeto JSON empezando con { y terminando con }. Sin texto antes ni después, sin envolturas de código markdown:
+{"estado":"resumen ejecutivo del negocio","hallazgos_clave":["punto 1","punto 2"],"oportunidades":["punto 1"],"alertas":["punto 1"],"recomendaciones":["punto 1","punto 2"],"roi_inmediato":"estimación o acción rápida de retorno"}`;
+
+      fetch('https://api.mistral.ai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.mistralKey },
+        body: JSON.stringify({ model: 'mistral-small-latest', messages: [{ role: 'user', content: pContext }], temperature: 0.2 })
+      })
+      .then(r => r.json())
+      .then(res => {
+        const raw = res.choices[0].messages ? res.choices[0].messages.content : res.choices[0].message.content;
+        const cleaned = raw.replace(/^\s*json\s*/i, '').replace(/```json\n?/gi, '').replace(/
